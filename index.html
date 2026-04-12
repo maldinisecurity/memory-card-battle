@@ -1,1 +1,53 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory Card Battle</title><link rel="stylesheet" href="styles.css"></head><body><main class="app"><h1>Memory Card Battle</h1><div class="hud"><span id="stats">Enemy HP: 12 | Turns: 0</span></div><div id="grid" class="grid" style="grid-template-columns:repeat(4,1fr)"></div><p id="msg">Match pairs to deal damage.</p></main><script src="script.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Memory Card Battle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Pattern Duel</p>
+        <h1>Memory Card Battle</h1>
+        <p class="intro">Match pairs to pressure the enemy, survive counterattacks, and clear fresh rounds on small screens without cramped cards.</p>
+      </div>
+
+      <div class="hero-actions">
+        <button id="restartBtn" type="button">New Duel</button>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Game stats">
+      <article class="stat-card">
+        <span class="stat-label">Player HP</span>
+        <strong id="playerValue">12</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Enemy HP</span>
+        <strong id="enemyValue">18</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Combo</span>
+        <strong id="comboValue">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Turns</span>
+        <strong id="turnValue">0</strong>
+      </article>
+    </section>
+
+    <section class="board-card">
+      <div class="board-wrap compact">
+        <div id="grid" class="grid-board memory-board" aria-label="Memory card grid"></div>
+      </div>
+      <p id="msg">Tap two cards to reveal a pair. Matches deal damage, misses trigger a counterattack.</p>
+      <p class="legend">Clearing the whole board shuffles a new round and restores 1 HP, so streaks matter.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
