@@ -273,6 +273,8 @@ let combo = 0;
 let turns = 0;
 let round = 1;
 let phase = "running";
+let enemyRage = 0;
+let lastResult = "ready";
 
 function shuffle(items) {
   const copy = [...items];
@@ -293,7 +295,7 @@ function buildDeck() {
 function updateHud() {
   playerValueEl.textContent = String(playerHp);
   enemyValueEl.textContent = String(enemyHp);
-  comboValueEl.textContent = `x${combo}`;
+  comboValueEl.textContent = `x${combo}${enemyRage ? ` / Rage ${enemyRage}` : ""}`;
   turnValueEl.textContent = String(turns);
 }
 
@@ -303,6 +305,7 @@ function isFaceUp(index) {
 
 function renderBoard() {
   gridEl.innerHTML = "";
+  gridEl.dataset.result = lastResult;
 
   deck.forEach((symbol, index) => {
     const button = document.createElement("button");
@@ -323,6 +326,8 @@ function renderBoard() {
 function finishRound() {
   round += 1;
   playerHp = Math.min(MAX_PLAYER_HP, playerHp + 1);
+  enemyRage = Math.max(0, enemyRage - 1);
+  lastResult = "round";
   buildDeck();
   msgEl.textContent = `Board cleared. Round ${round} begins and you recover 1 HP.`;
   renderBoard();
@@ -349,10 +354,18 @@ function handleMatch() {
   matchedCards.add(secondIndex);
   openCards = [];
   combo += 1;
+  enemyRage = Math.max(0, enemyRage - 1);
 
-  const damage = 2 + Math.min(combo, 3);
+  const critical = combo > 0 && combo % 3 === 0;
+  const damage = 2 + Math.min(combo, 4) + (critical ? 4 : 0);
   enemyHp = Math.max(0, enemyHp - damage);
-  msgEl.textContent = `Match. ${damage} damage dealt.`;
+  if (critical) {
+    playerHp = Math.min(MAX_PLAYER_HP, playerHp + 1);
+  }
+  lastResult = critical ? "critical" : "match";
+  msgEl.textContent = critical
+    ? `Critical memory chain. ${damage} damage dealt and 1 HP recovered.`
+    : `Match. ${damage} damage dealt.`;
 
   if (enemyHp <= 0) {
     winBattle();
@@ -369,10 +382,12 @@ function handleMatch() {
 }
 
 function handleMiss() {
-  const damage = Math.min(3, 1 + Math.floor((round - 1) / 2));
+  const damage = Math.min(5, 1 + Math.floor((round - 1) / 2) + enemyRage);
   combo = 0;
+  enemyRage = Math.min(3, enemyRage + 1);
+  lastResult = "miss";
   lockBoard = true;
-  msgEl.textContent = `Miss. Enemy counters for ${damage} damage.`;
+  msgEl.textContent = `Miss. Enemy counters for ${damage} damage and gains rage.`;
 
   setTimeout(() => {
     openCards = [];
@@ -416,6 +431,8 @@ function startNewGame() {
   combo = 0;
   turns = 0;
   round = 1;
+  enemyRage = 0;
+  lastResult = "ready";
   phase = "running";
   buildDeck();
   msgEl.textContent = "Tap two cards to reveal a pair. Matches deal damage, misses trigger a counterattack.";
